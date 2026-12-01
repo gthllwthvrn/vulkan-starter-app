@@ -21,6 +21,7 @@ layout(set = 1, binding = 0) uniform ModelUniform {
 } model_data;
 
 layout(push_constant) uniform PushConsts {
+    mat4 light_view_projection;
     int model_index;
     float time;
 } push;
@@ -28,13 +29,13 @@ layout(push_constant) uniform PushConsts {
 layout(location = 0) out vec3 fragWorldPos;
 layout(location = 1) out vec3 fragNormal;
 layout(location = 2) out vec2 fragTexCoord;
+layout(location = 3) out vec4 fragLightSpacePos;
 
 void main() {
     vec4 worldPos = model_data.model * vec4(inPosition, 1.0);
-    
     fragWorldPos = worldPos.xyz;
     fragNormal = mat3(model_data.model) * inNormal;
     fragTexCoord = inTexCoord;
-    
+    fragLightSpacePos = push.light_view_projection * worldPos;
     gl_Position = scene.view_projection * worldPos;
 }

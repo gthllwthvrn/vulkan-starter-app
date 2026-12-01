@@ -1,66 +1,45 @@
-# 🌋 Vulkan Starter App
+# Лабораторная работа №4 — Shadow Mapping (оценка 4)
 
-## Getting started
+В проект добавлена базовая карта теней для направленного источника света.
 
-You need C++ compiler, Vulkan SDK and CMake installed before you can build this project.
+## Что реализовано
+- Vulkan 1.3 и включённая возможность `dynamicRendering`.
+- Отдельный depth-only графический pipeline без `VkRenderPass` и `VkFramebuffer`.
+- Генерация shadow map размером 2048×2048 каждый кадр.
+- Ортографическая матрица и `LookAt` для направленного света.
+- Сэмплер глубины с `compareEnable = VK_TRUE` и `VK_COMPARE_OP_LESS`.
+- `sampler2DShadow` в основном фрагментном шейдере.
+- Плоскость под моделью: сфера отбрасывает на неё тень.
+- В ImGui добавлены параметры `Orthographic area` и `Depth bias`.
+- Старый основной render pass, освещение, текстурные эффекты и интерфейс сохранены.
 
-This project uses C++20 standard and thus requires either of those compilers:
-- GCC 10.X
-- Clang 10
-- Microsoft Visual Studio 2019
+Дополнительное задание с тенями от прожектора не реализовывалось (оно требуется для оценки 5).
 
-This is officially tested on *Windows* and *GNU/Linux platforms*, no *macOS* support yet.
-If you have a working macOS solution of this code, consider submitting a PR so others
-can build this example code without a hassle!
+## Сборка
 
-<ins>**1. Downloading the repository**</ins>
+Нужны:
+- Vulkan SDK с Vulkan 1.3 headers/loader и `glslc`;
+- CMake 3.20 или новее;
+- компилятор C++20;
+- поддержка Vulkan 1.3 и `dynamicRendering` видеокартой.
 
-Start by cloning the repository with `git clone --depth 1 https://github.com/vladeemerr/vulkan-starter-app`
-
-This repository does not contain any submodules, it utilizes CMake's `FetchContent` feature instead.
-
-<ins>**2. Configuring the project**</ins>
-
-Run either one of the CMake lines to download dependencies and configure the project:
-
-```bash
-cmake --preset debug       # for GNU/Linux (GCC/Clang)
-cmake --preset msvc-debug  # for Windows (Visual Studio 2019)
-cmake --preset mingw-debug # for Windows (MinGW)
-```
-
-If you wish to build in `release` mode, change `debug` to `release`.
-
-If changes are made (added/removed files), or if you want to regenerate project files, rerun the command above.
-
-<ins>**3. Building**</ins>
-
-To build the project, use the line below. You are most likely using `debug` preset, so
-the directory that will eventually contain your build files is named `build-debug`.
-
-Likewise for `release` that directory will be named `build-release`
-
-Run one those commands, depending on which preset you chose:
+Команды из корня проекта:
 
 ```bash
-cmake --build build-debug --parallel # for debug
-cmake --build build-release --parallel # for release
+cmake -S . -B build
+cmake --build build --config Release
 ```
 
-### Running
+CMake автоматически компилирует `sphere.vert`, `sphere.frag` и `shadow.vert` в SPIR-V, затем копирует шейдеры и `texture.png` рядом с исполняемым файлом.
 
-`build-*` directory will contain the executable in one of the subdirectories after successful build.
+Запускайте приложение из каталога сборки либо непосредственно исполняемый файл: необходимые ресурсы лежат рядом с ним.
 
-For `msvc-{debug|release}` builds output subdirectory is set to `Debug` or `Release` respectively.
-For other configurations output subdirectory is set to `vulkan-starter-app`.
+## Управление
+Параметры находятся в окне ImGui `Scene` → `Shadow mapping`:
+- `Orthographic area` — ширина/высота области, охватываемой ортографической проекцией света;
+- `Depth bias` — смещение глубины при построении карты теней.
 
-**Make sure your working directory is set to the project root!**
-Project root is where this README file resides. Otherwise, the
-code responsible for loading shaders or other resources from files will fail,
-because relative paths are used.
+Направление источника света меняется в `Directional light` → `Dir direction`.
 
-### Compiling shaders
-
-`CMakeLists.txt` has a build recipe for compiling shader files
-along with an application. Look for a comment in this file to see
-how to compile your shaders.
+## Примечание
+В этой среде не установлены Vulkan SDK и `glslc`, поэтому выполнить настоящую сборку и запуск здесь невозможно. Перед сдачей соберите проект на машине с Vulkan SDK и проверьте его на вашей видеокарте.
